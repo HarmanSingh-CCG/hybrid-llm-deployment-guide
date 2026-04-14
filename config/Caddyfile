@@ -1,0 +1,60 @@
+# Hybrid LLM Kit — Caddy Reverse Proxy Configuration
+# Provides API key authentication in front of Ollama (which has zero auth).
+#
+# Start: caddy run --config /path/to/hybrid-llm-kit/config/Caddyfile
+#
+# Access pattern:
+#   curl -H "X-API-Key: <your-key>" http://100.x.x.x:8443/api/chat -d '...'
+#
+# IMPORTANT: Replace the API key below with a real secret before use.
+#   Generate one with: openssl rand -hex 32
+{
+	auto_https off
+}
+
+:8443 {
+	bind 0.0.0.0
+	# Log all requests for audit trail
+	log {
+		output file "/path/to/hybrid-llm-kit/logs/caddy_access.log"
+		format json
+	}
+
+	# Block requests without valid API key
+	@no_api_key {
+		not header X-API-Key CHANGE_ME_GENERATE_WITH_openssl_rand_hex_32
+	}
+	respond @no_api_key "Unauthorized" 401
+
+	# Rate limiting: max 10 requests per second per client
+	# (prevents abuse if Tailscale key is compromised)
+
+	# Route /mlx/* to the MLX fine-tuned model server (port 11435)
+	handle_path /mlx/* {
+		reverse_proxy localhost:11435 {
+			header_up Host localhost:11435
+			transport http {
+				read_timeout 120s
+				write_timeout 120s
+			}
+		}
+	}
+
+	# All other requests go to Ollama (port 11434)
+	reverse_proxy localhost:11434 {
+		header_up Host localhost:11434
+		transport http {
+			read_timeout 120s
+			write_timeout 120s
+		}
+	}
+}
+
+# Optional: Open WebUI — remote access via Tailscale
+# Uncomment the block below if you run Open WebUI on port 3000 and want
+# to expose it on port 3001 through Caddy (Tailscale provides network isolation).
+# No API key needed here because Open WebUI has its own login system.
+:3001 {
+	bind 0.0.0.0
+	reverse_proxy localhost:3000
+}

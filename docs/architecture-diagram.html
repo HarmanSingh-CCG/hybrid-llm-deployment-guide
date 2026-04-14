@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hybrid LLM Kit — Architecture Infographic</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #f8fafc; color: #1e293b; min-height: 100vh; }
+  .container { max-width: 1100px; margin: 0 auto; padding: 50px 24px; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 50px; }
+  .header h1 { font-size: 42px; font-weight: 900; color: #0f172a; margin-bottom: 10px; letter-spacing: -1px; }
+  .header p { font-size: 18px; color: #64748b; font-weight: 400; }
+  .badge-row { display: flex; gap: 10px; justify-content: center; margin-top: 16px; flex-wrap: wrap; }
+  .badge { padding: 5px 14px; border-radius: 20px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .badge-blue { background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }
+  .badge-purple { background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }
+  .badge-green { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .badge-amber { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+  /* The Big Idea section */
+  .big-idea { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 20px; margin-bottom: 50px; }
+  .idea-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 28px 24px; text-align: center; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .idea-card:hover { transform: translateY(-4px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .idea-title { font-size: 18px; font-weight: 700; margin-bottom: 6px; color: #0f172a; }
+  .idea-desc { font-size: 14px; color: #64748b; line-height: 1.5; }
+
+  /* Section headers */
+  .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+  .section-number { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; }
+  .section-title { font-size: 22px; font-weight: 700; color: #0f172a; }
+
+  /* Routing Flow */
+  .routing-section { margin-bottom: 50px; }
+  .routing-flow-visual { background: #faf5ff; border: 1px solid #e9d5ff; border-radius: 20px; padding: 36px 28px; position: relative; overflow: hidden; }
+
+  .flow-row { display: flex; align-items: center; justify-content: center; gap: 0; position: relative; z-index: 1; flex-wrap: wrap; }
+  .flow-node { padding: 16px 24px; border-radius: 14px; font-weight: 700; font-size: 16px; text-align: center; position: relative; min-width: 120px; }
+  .flow-arrow { display: flex; align-items: center; padding: 0 6px; }
+  .flow-arrow svg { width: 32px; height: 20px; }
+  .flow-arrow path { stroke: #94a3b8; stroke-width: 2; fill: none; }
+  .flow-arrow polygon { fill: #94a3b8; }
+
+  .node-user { background: #dbeafe; border: 2px solid #3b82f6; color: #1e40af; box-shadow: 0 2px 10px rgba(59,130,246,0.12); }
+  .node-router { background: #ede9fe; border: 2px solid #8b5cf6; color: #5b21b6; box-shadow: 0 2px 10px rgba(139,92,246,0.12); }
+  .node-scorer { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; box-shadow: 0 2px 10px rgba(245,158,11,0.12); }
+
+  /* Score branches */
+  .score-branches { display: flex; flex-direction: column; gap: 10px; margin-left: 8px; }
+  .score-branch { display: flex; align-items: center; gap: 12px; }
+  .score-num { font-size: 15px; font-weight: 800; padding: 6px 14px; border-radius: 8px; min-width: 50px; text-align: center; }
+  .score-num-low { background: #dcfce7; color: #15803d; border: 1px solid #86efac; }
+  .score-num-mid { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+  .score-num-high { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .score-dest { padding: 10px 18px; border-radius: 10px; font-size: 14px; font-weight: 600; }
+  .dest-local { background: #dcfce7; border: 1px solid #86efac; color: #15803d; }
+  .dest-fallback { background: #fef3c7; border: 1px solid #fcd34d; color: #92400e; }
+  .dest-cloud { background: #fee2e2; border: 1px solid #fca5a5; color: #991b1b; }
+
+  /* Infrastructure Grid */
+  .infra-section { margin-bottom: 50px; }
+  .infra-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .infra-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px 20px; text-align: center; transition: transform 0.2s, box-shadow 0.2s; position: relative; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .infra-card:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+  .infra-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+  .infra-card.card-ollama::before { background: linear-gradient(90deg, #22c55e, #4ade80); }
+  .infra-card.card-mlx::before { background: linear-gradient(90deg, #06b6d4, #22d3ee); }
+  .infra-card.card-caddy::before { background: linear-gradient(90deg, #8b5cf6, #a78bfa); }
+  .infra-card.card-tailscale::before { background: linear-gradient(90deg, #3b82f6, #60a5fa); }
+  .infra-card.card-firewall::before { background: linear-gradient(90deg, #ef4444, #f87171); }
+  .infra-card.card-webui::before { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+
+  .infra-card .ic-name { font-size: 17px; font-weight: 700; margin-bottom: 4px; color: #0f172a; }
+  .infra-card .ic-port { font-size: 12px; font-weight: 600; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .infra-card .ic-desc { font-size: 13px; color: #64748b; line-height: 1.4; }
+
+  /* Security layers */
+  .security-section { margin-bottom: 50px; }
+  .security-stack { display: flex; flex-direction: column; gap: 0; }
+  .sec-layer { padding: 18px 24px; display: flex; align-items: center; gap: 16px; position: relative; }
+  .sec-layer:first-child { border-radius: 14px 14px 0 0; }
+  .sec-layer:last-child { border-radius: 0 0 14px 14px; }
+  .sec-layer-1 { background: #fef2f2; border: 1px solid #fecaca; }
+  .sec-layer-2 { background: #faf5ff; border: 1px solid #e9d5ff; border-top: none; }
+  .sec-layer-3 { background: #eff6ff; border: 1px solid #bfdbfe; border-top: none; }
+  .sec-label { font-size: 22px; font-weight: 900; min-width: 40px; text-align: center; color: #94a3b8; }
+  .sec-name { font-size: 16px; font-weight: 700; }
+  .sec-desc { font-size: 13px; color: #64748b; }
+  .sec-arrow { position: absolute; right: 24px; font-size: 12px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 1px; }
+
+  /* Metrics */
+  .metrics-section { margin-bottom: 50px; }
+  .metrics-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 14px; }
+  .metric-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 20px 12px; text-align: center; position: relative; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .metric-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: linear-gradient(90deg, #3b82f6, #8b5cf6); }
+  .metric-card .mv { font-size: 26px; font-weight: 900; color: #0f172a; }
+  .metric-card .ml { font-size: 11px; color: #94a3b8; margin-top: 4px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+
+  /* Cost comparison */
+  .cost-section { margin-bottom: 50px; }
+  .cost-table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 14px; overflow: hidden; border: 1px solid #e2e8f0; }
+  .cost-table th { background: #f1f5f9; padding: 14px 20px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; text-align: center; border-bottom: 1px solid #e2e8f0; color: #475569; }
+  .cost-table td { padding: 12px 20px; text-align: center; font-size: 15px; border-bottom: 1px solid #f1f5f9; background: #ffffff; }
+  .cost-table tr:last-child td { border-bottom: none; }
+  .cost-table .check { color: #16a34a; font-weight: 700; font-size: 18px; }
+  .cost-table .cross { color: #dc2626; font-weight: 700; font-size: 18px; }
+  .cost-table .hybrid-col { background: #faf5ff; }
+  .cost-table th.hybrid-col { background: #ede9fe; color: #5b21b6; }
+
+  /* Weekend path */
+  .weekend-section { margin-bottom: 40px; }
+  .timeline { display: flex; flex-direction: column; gap: 0; }
+  .tl-item { display: flex; gap: 16px; padding: 16px 0; position: relative; }
+  .tl-dot-col { display: flex; flex-direction: column; align-items: center; min-width: 40px; }
+  .tl-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+  .tl-line { width: 2px; flex: 1; min-height: 20px; }
+  .tl-dot-1 { background: #3b82f6; box-shadow: 0 0 8px rgba(59,130,246,0.3); }
+  .tl-line-1 { background: linear-gradient(180deg, #3b82f6, #8b5cf6); }
+  .tl-dot-2 { background: #8b5cf6; box-shadow: 0 0 8px rgba(139,92,246,0.3); }
+  .tl-line-2 { background: linear-gradient(180deg, #8b5cf6, #22c55e); }
+  .tl-dot-3 { background: #22c55e; box-shadow: 0 0 8px rgba(34,197,94,0.3); }
+  .tl-line-3 { background: linear-gradient(180deg, #22c55e, #f59e0b); }
+  .tl-dot-4 { background: #f59e0b; box-shadow: 0 0 8px rgba(245,158,11,0.3); }
+  .tl-line-4 { background: linear-gradient(180deg, #f59e0b, #ef4444); }
+  .tl-dot-5 { background: #ef4444; box-shadow: 0 0 8px rgba(239,68,68,0.3); }
+  .tl-content { flex: 1; }
+  .tl-time { font-size: 13px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .tl-title { font-size: 16px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+  .tl-desc { font-size: 13px; color: #64748b; }
+
+  /* Footer */
+  .footer { text-align: center; padding-top: 30px; border-top: 1px solid #e2e8f0; }
+  .footer p { font-size: 14px; color: #94a3b8; }
+  .footer a { color: #3b82f6; text-decoration: none; }
+
+  @media (max-width: 768px) {
+    .big-idea, .infra-grid { grid-template-columns: 1fr; }
+    .metrics-grid { grid-template-columns: repeat(3, 1fr); }
+    .flow-row { flex-direction: column; gap: 12px; }
+    .flow-arrow svg { transform: rotate(90deg); }
+    .score-branches { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>Hybrid LLM Kit</h1>
+    <p>Run a local LLM alongside a cloud API on Apple Silicon</p>
+    <div class="badge-row">
+      <span class="badge badge-blue">Apple Silicon</span>
+      <span class="badge badge-purple">Intelligent Routing</span>
+      <span class="badge badge-green">LoRA Fine-Tuning</span>
+      <span class="badge badge-amber">Production Security</span>
+    </div>
+  </div>
+
+  <!-- THE BIG IDEA -->
+  <div class="big-idea">
+    <div class="idea-card">
+      <div class="idea-title">Data Sovereignty</div>
+      <div class="idea-desc">Client data never leaves your machine. Process locally, keep control.</div>
+    </div>
+    <div class="idea-card">
+      <div class="idea-title">Cost Reduction</div>
+      <div class="idea-desc">40-60% of requests handled locally at $0/token. Cloud only when needed.</div>
+    </div>
+    <div class="idea-card">
+      <div class="idea-title">Frontier Reasoning</div>
+      <div class="idea-desc">Complex tasks still reach Claude/GPT. Best of both worlds.</div>
+    </div>
+  </div>
+
+  <!-- ROUTING FLOW -->
+  <div class="routing-section">
+    <div class="section-header">
+      <div class="section-number" style="background:#ede9fe;color:#6d28d9;">1</div>
+      <div class="section-title">Intelligent Routing</div>
+    </div>
+    <div class="routing-flow-visual">
+      <div class="flow-row">
+        <div class="flow-node node-user">User<br>Request</div>
+        <div class="flow-arrow"><svg viewBox="0 0 32 20"><path d="M0,10 L24,10"/><polygon points="24,5 32,10 24,15"/></svg></div>
+        <div class="flow-node node-router">Hybrid<br>Router</div>
+        <div class="flow-arrow"><svg viewBox="0 0 32 20"><path d="M0,10 L24,10"/><polygon points="24,5 32,10 24,15"/></svg></div>
+        <div class="flow-node node-scorer">Complexity<br>Score 1-10</div>
+        <div class="flow-arrow"><svg viewBox="0 0 32 20"><path d="M0,10 L24,10"/><polygon points="24,5 32,10 24,15"/></svg></div>
+        <div class="score-branches">
+          <div class="score-branch">
+            <span class="score-num score-num-low">&lt; 4</span>
+            <span class="score-dest dest-local">LOCAL MODEL &mdash; free, private, fast</span>
+          </div>
+          <div class="score-branch">
+            <span class="score-num score-num-mid">4-7</span>
+            <span class="score-dest dest-fallback">LOCAL first, CLOUD fallback on timeout</span>
+          </div>
+          <div class="score-branch">
+            <span class="score-num score-num-high">&gt; 7</span>
+            <span class="score-dest dest-cloud">CLOUD API &mdash; frontier reasoning</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INFRASTRUCTURE -->
+  <div class="infra-section">
+    <div class="section-header">
+      <div class="section-number" style="background:#dcfce7;color:#15803d;">2</div>
+      <div class="section-title">Infrastructure Stack</div>
+    </div>
+    <div class="infra-grid">
+      <div class="infra-card card-ollama">
+        <div class="ic-name">Ollama</div>
+        <div class="ic-port">Port 11434</div>
+        <div class="ic-desc">Base models (Gemma, Llama, Mistral). Zero-config local inference.</div>
+      </div>
+      <div class="infra-card card-mlx">
+        <div class="ic-name">MLX Server</div>
+        <div class="ic-port">Port 11435</div>
+        <div class="ic-desc">Fine-tuned LoRA adapters. Runtime model swapping via FastAPI.</div>
+      </div>
+      <div class="infra-card card-caddy">
+        <div class="ic-name">Caddy Proxy</div>
+        <div class="ic-port">Port 8443</div>
+        <div class="ic-desc">API key auth + JSON audit logging. Reverse proxy for all backends.</div>
+      </div>
+      <div class="infra-card card-tailscale">
+        <div class="ic-name">Tailscale VPN</div>
+        <div class="ic-port">Mesh Network</div>
+        <div class="ic-desc">Encrypted tunnel. No port forwarding, no DNS, no attack surface.</div>
+      </div>
+      <div class="infra-card card-firewall">
+        <div class="ic-name">macOS Firewall</div>
+        <div class="ic-port">pf Rules</div>
+        <div class="ic-desc">Blocks LAN access to Ollama. Only localhost + Tailscale allowed.</div>
+      </div>
+      <div class="infra-card card-webui">
+        <div class="ic-name">Open WebUI</div>
+        <div class="ic-port">Port 3000</div>
+        <div class="ic-desc">Browser chat interface. Multi-model, conversation history, RAG.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECURITY -->
+  <div class="security-section">
+    <div class="section-header">
+      <div class="section-number" style="background:#fee2e2;color:#dc2626;">3</div>
+      <div class="section-title">Three-Layer Security</div>
+    </div>
+    <div class="security-stack">
+      <div class="sec-layer sec-layer-1">
+        <div class="sec-label">1</div>
+        <div>
+          <div class="sec-name" style="color:#991b1b">macOS pf Firewall</div>
+          <div class="sec-desc">OS-level port blocking. LAN devices cannot reach Ollama. Only localhost + VPN subnet.</div>
+        </div>
+        <div class="sec-arrow">Network</div>
+      </div>
+      <div class="sec-layer sec-layer-2">
+        <div class="sec-label">2</div>
+        <div>
+          <div class="sec-name" style="color:#5b21b6">Caddy Reverse Proxy</div>
+          <div class="sec-desc">API key required on every request. JSON audit logging. 120s timeouts.</div>
+        </div>
+        <div class="sec-arrow">Auth</div>
+      </div>
+      <div class="sec-layer sec-layer-3">
+        <div class="sec-label">3</div>
+        <div>
+          <div class="sec-name" style="color:#1d4ed8">Tailscale Mesh VPN</div>
+          <div class="sec-desc">End-to-end encryption. Identity-aware access. Zero internet exposure.</div>
+        </div>
+        <div class="sec-arrow">Transport</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- METRICS -->
+  <div class="metrics-section">
+    <div class="section-header">
+      <div class="section-number" style="background:#fef3c7;color:#92400e;">4</div>
+      <div class="section-title">Real Performance Numbers</div>
+    </div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="mv">44</div><div class="ml">tokens/sec</div></div>
+      <div class="metric-card"><div class="mv">0.17s</div><div class="ml">warm load</div></div>
+      <div class="metric-card"><div class="mv">$0</div><div class="ml">per local token</div></div>
+      <div class="metric-card"><div class="mv">10 min</div><div class="ml">LoRA training</div></div>
+      <div class="metric-card"><div class="mv">~20 GB</div><div class="ml">peak train RAM</div></div>
+      <div class="metric-card"><div class="mv">50</div><div class="ml">tok/s fine-tuned</div></div>
+    </div>
+  </div>
+
+  <!-- COMPARISON TABLE -->
+  <div class="cost-section">
+    <div class="section-header">
+      <div class="section-number" style="background:#dbeafe;color:#1d4ed8;">5</div>
+      <div class="section-title">Why Hybrid?</div>
+    </div>
+    <table class="cost-table">
+      <thead>
+        <tr>
+          <th style="text-align:left">Capability</th>
+          <th>Local Only</th>
+          <th>Cloud Only</th>
+          <th class="hybrid-col">Hybrid (This Kit)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td style="text-align:left;font-weight:600">Data sovereignty</td><td class="check">&#10003;</td><td class="cross">&#10007;</td><td class="hybrid-col check">&#10003;</td></tr>
+        <tr><td style="text-align:left;font-weight:600">Cost per token</td><td style="color:#16a34a;font-weight:600">Free</td><td style="color:#dc2626;font-weight:600">$$$</td><td class="hybrid-col" style="color:#92400e;font-weight:700">Low</td></tr>
+        <tr><td style="text-align:left;font-weight:600">Frontier reasoning</td><td class="cross">&#10007;</td><td class="check">&#10003;</td><td class="hybrid-col check">&#10003;</td></tr>
+        <tr><td style="text-align:left;font-weight:600">Uptime independence</td><td class="check">&#10003;</td><td class="cross">&#10007;</td><td class="hybrid-col check">&#10003;</td></tr>
+        <tr><td style="text-align:left;font-weight:600">Fine-tuning on your data</td><td class="check">&#10003;</td><td class="cross">&#10007;</td><td class="hybrid-col check">&#10003;</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- WEEKEND PATH -->
+  <div class="weekend-section">
+    <div class="section-header">
+      <div class="section-number" style="background:#fce7f3;color:#be185d;">6</div>
+      <div class="section-title">Weekend Setup Path</div>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot-col"><div class="tl-dot tl-dot-1"></div><div class="tl-line tl-line-1"></div></div>
+        <div class="tl-content">
+          <div class="tl-time">Hour 0-1</div>
+          <div class="tl-title">Clone, Setup, First Response</div>
+          <div class="tl-desc">git clone, bash setup.sh, pull model, see basic_routing.py work</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-col"><div class="tl-dot tl-dot-2"></div><div class="tl-line tl-line-2"></div></div>
+        <div class="tl-content">
+          <div class="tl-time">Hour 1-2</div>
+          <div class="tl-title">Enable Hybrid Routing</div>
+          <div class="tl-desc">Set ANTHROPIC_API_KEY, run benchmark, see local vs cloud side by side</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-col"><div class="tl-dot tl-dot-3"></div><div class="tl-line tl-line-3"></div></div>
+        <div class="tl-content">
+          <div class="tl-time">Hour 2-4</div>
+          <div class="tl-title">Production Security</div>
+          <div class="tl-desc">Install Caddy + API key auth, configure Tailscale VPN, apply firewall rules</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-col"><div class="tl-dot tl-dot-4"></div><div class="tl-line tl-line-4"></div></div>
+        <div class="tl-content">
+          <div class="tl-time">Hour 4-6</div>
+          <div class="tl-title">Custom Agent Personas</div>
+          <div class="tl-desc">Create Modelfiles for analyst, reviewer, and other roles. Test each persona.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot-col"><div class="tl-dot tl-dot-5"></div></div>
+        <div class="tl-content">
+          <div class="tl-time">Day 2</div>
+          <div class="tl-title">Fine-Tune on Your Data</div>
+          <div class="tl-desc">Prepare Q&A pairs, run LoRA training (10-25 min), deploy via MLX server</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <p style="font-size:16px;color:#475569;margin-bottom:8px"><strong>hybrid-llm-kit</strong> &mdash; Open source. MIT licensed.</p>
+    <p>Based on a real production deployment: Gemma 4 26B on Mac Mini M4 Pro (48GB) with Claude API fallback</p>
+    <p style="margin-top:12px"><a href="https://github.com/YOUR_USERNAME/hybrid-llm-kit">GitHub Repository</a></p>
+  </div>
+
+</div>
+</body>
+</html>

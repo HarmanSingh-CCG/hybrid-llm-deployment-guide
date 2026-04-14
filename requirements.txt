@@ -1,0 +1,17 @@
+# Hybrid LLM Kit — Core Dependencies
+
+# HTTP client for Ollama API
+httpx>=0.27.0
+
+# Cloud API fallback (optional — remove if not using Claude)
+anthropic>=0.45.0
+
+# Environment variable management
+python-dotenv>=1.0.0
+
+# Table formatting for benchmarks and reports
+tabulate>=0.9.0
+
+# Testing
+pytest>=8.0.0
+pytest-asyncio>=0.23.0

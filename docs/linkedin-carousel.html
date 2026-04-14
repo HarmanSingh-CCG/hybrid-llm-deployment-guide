@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Hybrid LLM Kit — LinkedIn Carousel</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  /* Print: fill full letter page, no browser margins */
+  @page { size: letter; margin: 0; }
+
+  body { font-family: 'Inter', -apple-system, sans-serif; background: #cbd5e1; }
+
+  /* Each slide = letter page (8.5 x 11 in = 816 x 1056 px at 96dpi) */
+  .slide {
+    width: 8.5in; height: 11in;
+    background: #ffffff;
+    position: relative; overflow: hidden;
+    page-break-after: always;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .slide:last-child { page-break-after: auto; }
+
+  /* Screen preview: center slides with gap */
+  @media screen {
+    body { display: flex; flex-direction: column; align-items: center; gap: 20px; padding: 20px; }
+    .slide { box-shadow: 0 4px 20px rgba(0,0,0,0.15); border-radius: 4px; }
+  }
+  @media print {
+    body { background: white; padding: 0; }
+    .slide { box-shadow: none; border-radius: 0; }
+  }
+
+  .slide-num { position: absolute; bottom: 24px; right: 32px; font-size: 15px; font-weight: 600; color: #cbd5e1; }
+  .slide-footer { position: absolute; bottom: 0; left: 0; right: 0; height: 5px; background: linear-gradient(90deg, #3b82f6, #8b5cf6, #ec4899); }
+
+  /* ========== SLIDE 1 ========== */
+  .s1 { padding: 72px 80px; }
+  .s1 h1 { font-size: 64px; font-weight: 900; color: #0f172a; line-height: 1.08; margin-bottom: 20px; }
+  .s1 .sub { font-size: 24px; color: #64748b; line-height: 1.45; margin-bottom: 48px; }
+  .s1 .badges { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 56px; }
+  .s1 .badge { padding: 10px 22px; border-radius: 28px; font-size: 17px; font-weight: 600; }
+  .s1 .b1 { background: #dbeafe; color: #1d4ed8; }
+  .s1 .b2 { background: #ede9fe; color: #6d28d9; }
+  .s1 .b3 { background: #dcfce7; color: #15803d; }
+  .s1 .b4 { background: #fef3c7; color: #92400e; }
+  .s1 .pain { display: flex; flex-direction: column; gap: 22px; }
+  .s1 .pain-item { display: flex; align-items: center; gap: 18px; }
+  .s1 .pain-x { width: 38px; height: 38px; border-radius: 50%; background: #fee2e2; color: #dc2626; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; flex-shrink: 0; }
+  .s1 .pain-text { font-size: 22px; color: #475569; line-height: 1.3; }
+
+  /* ========== SLIDE 2 ========== */
+  .s2 { padding: 72px 80px; }
+  .s2 h2 { font-size: 52px; font-weight: 800; color: #0f172a; margin-bottom: 12px; }
+  .s2 .tagline { font-size: 24px; color: #64748b; margin-bottom: 44px; font-style: italic; }
+  .s2 .flow-box { background: #faf5ff; border: 2px solid #e9d5ff; border-radius: 20px; padding: 36px; margin-bottom: 36px; }
+  .s2 .flow-row { display: flex; align-items: center; justify-content: center; gap: 0; }
+  .s2 .fn { padding: 18px 28px; border-radius: 14px; font-weight: 700; font-size: 20px; text-align: center; min-width: 130px; }
+  .s2 .fn-u { background: #dbeafe; border: 2px solid #3b82f6; color: #1e40af; }
+  .s2 .fn-r { background: #ede9fe; border: 2px solid #8b5cf6; color: #5b21b6; }
+  .s2 .fn-s { background: #fef3c7; border: 2px solid #f59e0b; color: #92400e; }
+  .s2 .fa { padding: 0 10px; font-size: 28px; color: #94a3b8; }
+  .s2 .routes { display: flex; gap: 16px; }
+  .s2 .route { flex: 1; padding: 22px 18px; border-radius: 14px; text-align: center; }
+  .s2 .r-score { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .s2 .r-label { font-size: 17px; font-weight: 600; line-height: 1.3; }
+  .s2 .r1 { background: #dcfce7; border: 2px solid #86efac; } .s2 .r1 .r-score { color: #15803d; } .s2 .r1 .r-label { color: #166534; }
+  .s2 .r2 { background: #fef3c7; border: 2px solid #fcd34d; } .s2 .r2 .r-score { color: #92400e; } .s2 .r2 .r-label { color: #78350f; }
+  .s2 .r3 { background: #fee2e2; border: 2px solid #fca5a5; } .s2 .r3 .r-score { color: #991b1b; } .s2 .r3 .r-label { color: #7f1d1d; }
+  .s2 .note { font-size: 19px; color: #64748b; text-align: center; line-height: 1.5; margin-top: 28px; }
+
+  /* ========== SLIDE 3 ========== */
+  .s3 { padding: 64px 72px; }
+  .s3 h2 { font-size: 48px; font-weight: 800; color: #0f172a; margin-bottom: 32px; }
+  .s3 .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; margin-bottom: 40px; }
+  .s3 .item { background: #f8fafc; border-radius: 14px; padding: 22px 20px; border-left: 5px solid; }
+  .s3 .item-name { font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 3px; }
+  .s3 .item-port { font-size: 13px; font-weight: 600; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .s3 .item-desc { font-size: 16px; color: #64748b; line-height: 1.4; }
+  .s3 .i1 { border-left-color: #22c55e; } .s3 .i2 { border-left-color: #06b6d4; } .s3 .i3 { border-left-color: #8b5cf6; }
+  .s3 .i4 { border-left-color: #3b82f6; } .s3 .i5 { border-left-color: #ef4444; } .s3 .i6 { border-left-color: #f59e0b; }
+  .s3 .sec-title { font-size: 28px; font-weight: 700; color: #0f172a; margin-bottom: 18px; }
+  .s3 .layers { display: flex; flex-direction: column; }
+  .s3 .ly { padding: 18px 24px; display: flex; align-items: center; gap: 18px; }
+  .s3 .ly:first-child { border-radius: 14px 14px 0 0; }
+  .s3 .ly:last-child { border-radius: 0 0 14px 14px; }
+  .s3 .ly1 { background: #fef2f2; border: 1px solid #fecaca; }
+  .s3 .ly2 { background: #faf5ff; border: 1px solid #e9d5ff; border-top: none; }
+  .s3 .ly3 { background: #eff6ff; border: 1px solid #bfdbfe; border-top: none; }
+  .s3 .ly-n { font-size: 30px; font-weight: 900; min-width: 44px; text-align: center; }
+  .s3 .ly-name { font-size: 19px; font-weight: 700; }
+  .s3 .ly-desc { font-size: 16px; color: #64748b; }
+
+  /* ========== SLIDE 4 ========== */
+  .s4 { padding: 64px 72px; }
+  .s4 h2 { font-size: 48px; font-weight: 800; color: #0f172a; margin-bottom: 36px; }
+  .s4 .mgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 44px; }
+  .s4 .m { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 16px; padding: 28px 20px; text-align: center; }
+  .s4 .m-val { font-size: 46px; font-weight: 900; color: #0f172a; line-height: 1; }
+  .s4 .m-unit { font-size: 18px; font-weight: 600; color: #64748b; margin-top: 4px; }
+  .s4 .m-label { font-size: 13px; color: #94a3b8; margin-top: 8px; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .s4 table { width: 100%; border-collapse: separate; border-spacing: 0; border-radius: 16px; overflow: hidden; border: 2px solid #e2e8f0; }
+  .s4 th { padding: 18px 22px; font-size: 17px; font-weight: 700; text-align: center; background: #f1f5f9; color: #475569; border-bottom: 2px solid #e2e8f0; }
+  .s4 th:first-child { text-align: left; }
+  .s4 th.hl { background: #ede9fe; color: #5b21b6; }
+  .s4 td { padding: 16px 22px; font-size: 19px; text-align: center; border-bottom: 1px solid #f1f5f9; }
+  .s4 td:first-child { text-align: left; font-weight: 600; color: #0f172a; }
+  .s4 tr:last-child td { border-bottom: none; }
+  .s4 .y { color: #16a34a; font-weight: 800; font-size: 22px; }
+  .s4 .n { color: #dc2626; font-weight: 800; font-size: 22px; }
+  .s4 .hl { background: #faf5ff; }
+  .s4 .footnote { margin-top: 20px; text-align: center; font-size: 16px; color: #94a3b8; }
+
+  /* ========== SLIDE 5 ========== */
+  .s5 { padding: 72px 80px; }
+  .s5 h2 { font-size: 52px; font-weight: 800; color: #0f172a; margin-bottom: 56px; }
+  .s5 .steps { display: flex; flex-direction: column; }
+  .s5 .step { display: flex; gap: 24px; padding: 22px 0; }
+  .s5 .step-dot-col { display: flex; flex-direction: column; align-items: center; min-width: 56px; }
+  .s5 .step-dot { width: 24px; height: 24px; border-radius: 50%; flex-shrink: 0; }
+  .s5 .step-line { width: 3px; flex: 1; min-height: 20px; }
+  .s5 .step-time { font-size: 17px; font-weight: 700; color: #94a3b8; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+  .s5 .step-title { font-size: 28px; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+  .s5 .step-desc { font-size: 20px; color: #64748b; line-height: 1.4; }
+  .s5 .d1 { background: #3b82f6; } .s5 .l1 { background: linear-gradient(#3b82f6,#8b5cf6); }
+  .s5 .d2 { background: #8b5cf6; } .s5 .l2 { background: linear-gradient(#8b5cf6,#22c55e); }
+  .s5 .d3 { background: #22c55e; } .s5 .l3 { background: linear-gradient(#22c55e,#f59e0b); }
+  .s5 .d4 { background: #f59e0b; } .s5 .l4 { background: linear-gradient(#f59e0b,#ef4444); }
+  .s5 .d5 { background: #ef4444; }
+
+  /* ========== SLIDE 6 ========== */
+  .s6 { padding: 72px 80px; align-items: center; text-align: center; }
+  .s6 h2 { font-size: 56px; font-weight: 900; color: #0f172a; margin-bottom: 24px; line-height: 1.15; }
+  .s6 .desc { font-size: 22px; color: #64748b; max-width: 580px; line-height: 1.5; margin-bottom: 52px; }
+  .s6 .cta-box { background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 18px; padding: 32px 56px; margin-bottom: 48px; }
+  .s6 .cta-org { font-size: 18px; color: #94a3b8; font-weight: 500; margin-bottom: 8px; }
+  .s6 .cta-url { font-size: 30px; font-weight: 800; color: #0f172a; }
+  .s6 .cta-url span { color: #3b82f6; }
+  .s6 .bullets { display: flex; gap: 48px; margin-bottom: 52px; }
+  .s6 .bullet-val { font-size: 44px; font-weight: 900; color: #0f172a; }
+  .s6 .bullet-label { font-size: 15px; color: #94a3b8; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+  .s6 .license { font-size: 18px; color: #94a3b8; line-height: 1.5; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1 -->
+<div class="slide s1">
+  <h1>Hybrid LLM Kit</h1>
+  <div class="sub">Run a local LLM alongside a cloud API on Apple Silicon with intelligent routing, production security, and LoRA fine-tuning.</div>
+  <div class="badges">
+    <span class="badge b1">Apple Silicon</span>
+    <span class="badge b2">Intelligent Routing</span>
+    <span class="badge b3">LoRA Fine-Tuning</span>
+    <span class="badge b4">Production Security</span>
+  </div>
+  <div class="pain">
+    <div class="pain-item"><div class="pain-x">x</div><div class="pain-text">Cloud-only AI sends client data to third parties</div></div>
+    <div class="pain-item"><div class="pain-x">x</div><div class="pain-text">Simple tasks burn the same $/token as complex reasoning</div></div>
+    <div class="pain-item"><div class="pain-x">x</div><div class="pain-text">API outages take your entire AI capability offline</div></div>
+    <div class="pain-item"><div class="pain-x">x</div><div class="pain-text">No way to fine-tune on your proprietary domain data</div></div>
+  </div>
+  <div class="slide-num">1 / 6</div>
+  <div class="slide-footer"></div>
+</div>
+
+<!-- SLIDE 2 -->
+<div class="slide s2">
+  <h2>The hybrid approach</h2>
+  <div class="tagline">Local is the destination. Cloud is the bridge.</div>
+  <div class="flow-box">
+    <div class="flow-row">
+      <div class="fn fn-u">User<br>Request</div>
+      <div class="fa">&rarr;</div>
+      <div class="fn fn-r">Hybrid<br>Router</div>
+      <div class="fa">&rarr;</div>
+      <div class="fn fn-s">Complexity<br>Score 1-10</div>
+      <div class="fa">&rarr;</div>
+    </div>
+    <div style="height:24px"></div>
+    <div class="routes">
+      <div class="route r1"><div class="r-score">Score &lt; 4</div><div class="r-label">LOCAL MODEL<br>Free, private, fast</div></div>
+      <div class="route r2"><div class="r-score">Score 4-7</div><div class="r-label">LOCAL first<br>Cloud on timeout</div></div>
+      <div class="route r3"><div class="r-score">Score &gt; 7</div><div class="r-label">CLOUD API<br>Frontier reasoning</div></div>
+    </div>
+  </div>
+  <div class="note">Keywords, message length, conversation depth, and agent tier feed the scorer.<br>45-second timeout on local triggers automatic cloud fallback. User never waits.</div>
+  <div class="slide-num">2 / 6</div>
+  <div class="slide-footer"></div>
+</div>
+
+<!-- SLIDE 3 -->
+<div class="slide s3">
+  <h2>Infrastructure stack</h2>
+  <div class="grid">
+    <div class="item i1"><div class="item-name">Ollama</div><div class="item-port">Port 11434</div><div class="item-desc">Base models (Gemma, Llama, Mistral). Zero-config inference.</div></div>
+    <div class="item i2"><div class="item-name">MLX Server</div><div class="item-port">Port 11435</div><div class="item-desc">LoRA fine-tuned adapters. Runtime model swapping.</div></div>
+    <div class="item i3"><div class="item-name">Caddy Proxy</div><div class="item-port">Port 8443</div><div class="item-desc">API key auth + JSON audit logging for all requests.</div></div>
+    <div class="item i4"><div class="item-name">Tailscale VPN</div><div class="item-port">Mesh Network</div><div class="item-desc">Encrypted tunnel. No port forwarding needed.</div></div>
+    <div class="item i5"><div class="item-name">macOS Firewall</div><div class="item-port">pf Rules</div><div class="item-desc">Blocks LAN access. Localhost + VPN only.</div></div>
+    <div class="item i6"><div class="item-name">Open WebUI</div><div class="item-port">Port 3000</div><div class="item-desc">Browser chat UI with history and RAG.</div></div>
+  </div>
+  <div class="sec-title">Three-layer security</div>
+  <div class="layers">
+    <div class="ly ly1"><div class="ly-n" style="color:#dc2626">1</div><div><div class="ly-name" style="color:#991b1b">macOS pf Firewall</div><div class="ly-desc">OS-level port blocking. LAN cannot reach model ports.</div></div></div>
+    <div class="ly ly2"><div class="ly-n" style="color:#7c3aed">2</div><div><div class="ly-name" style="color:#5b21b6">Caddy Reverse Proxy</div><div class="ly-desc">API key on every request. Full JSON audit trail.</div></div></div>
+    <div class="ly ly3"><div class="ly-n" style="color:#1d4ed8">3</div><div><div class="ly-name" style="color:#1e40af">Tailscale Mesh VPN</div><div class="ly-desc">End-to-end encryption. Zero internet exposure.</div></div></div>
+  </div>
+  <div class="slide-num">3 / 6</div>
+  <div class="slide-footer"></div>
+</div>
+
+<!-- SLIDE 4 -->
+<div class="slide s4">
+  <h2>Real numbers</h2>
+  <div class="mgrid">
+    <div class="m"><div class="m-val">44</div><div class="m-unit">tok/sec</div><div class="m-label">Warm inference</div></div>
+    <div class="m"><div class="m-val">0.17s</div><div class="m-unit">load time</div><div class="m-label">Warm model load</div></div>
+    <div class="m"><div class="m-val">$0</div><div class="m-unit">per token</div><div class="m-label">Local cost</div></div>
+    <div class="m"><div class="m-val">10 min</div><div class="m-unit">training</div><div class="m-label">LoRA fine-tune</div></div>
+    <div class="m"><div class="m-val">~20 GB</div><div class="m-unit">peak RAM</div><div class="m-label">Training memory</div></div>
+    <div class="m"><div class="m-val">50</div><div class="m-unit">tok/sec</div><div class="m-label">Fine-tuned speed</div></div>
+  </div>
+  <table>
+    <thead><tr><th>Capability</th><th>Local Only</th><th>Cloud Only</th><th class="hl">Hybrid</th></tr></thead>
+    <tbody>
+      <tr><td>Data sovereignty</td><td class="y">Yes</td><td class="n">No</td><td class="hl y">Yes</td></tr>
+      <tr><td>Cost per token</td><td style="color:#16a34a;font-weight:700">Free</td><td style="color:#dc2626;font-weight:700">$$$</td><td class="hl" style="color:#92400e;font-weight:800">Low</td></tr>
+      <tr><td>Frontier reasoning</td><td class="n">No</td><td class="y">Yes</td><td class="hl y">Yes</td></tr>
+      <tr><td>Uptime independence</td><td class="y">Yes</td><td class="n">No</td><td class="hl y">Yes</td></tr>
+      <tr><td>Fine-tune on your data</td><td class="y">Yes</td><td class="n">No</td><td class="hl y">Yes</td></tr>
+    </tbody>
+  </table>
+  <div class="footnote">Measured on Mac Mini M4 Pro (48GB) with Gemma 4 26B, Q4 quantized</div>
+  <div class="slide-num">4 / 6</div>
+  <div class="slide-footer"></div>
+</div>
+
+<!-- SLIDE 5 -->
+<div class="slide s5">
+  <h2>Set it up in a weekend</h2>
+  <div class="steps">
+    <div class="step"><div class="step-dot-col"><div class="step-dot d1"></div><div class="step-line l1"></div></div><div><div class="step-time">Hour 0-1</div><div class="step-title">Clone, setup, first response</div><div class="step-desc">git clone, run setup.sh, pull a model, see routing in action</div></div></div>
+    <div class="step"><div class="step-dot-col"><div class="step-dot d2"></div><div class="step-line l2"></div></div><div><div class="step-time">Hour 1-2</div><div class="step-title">Enable hybrid routing</div><div class="step-desc">Set your cloud API key, run benchmarks, see local vs cloud side by side</div></div></div>
+    <div class="step"><div class="step-dot-col"><div class="step-dot d3"></div><div class="step-line l3"></div></div><div><div class="step-time">Hour 2-4</div><div class="step-title">Production security</div><div class="step-desc">Caddy reverse proxy, Tailscale VPN, firewall rules — all templated and ready</div></div></div>
+    <div class="step"><div class="step-dot-col"><div class="step-dot d4"></div><div class="step-line l4"></div></div><div><div class="step-time">Hour 4-6</div><div class="step-title">Custom agent personas</div><div class="step-desc">Create Modelfiles for your analyst, reviewer, and other roles — zero marginal cost</div></div></div>
+    <div class="step"><div class="step-dot-col"><div class="step-dot d5"></div></div><div><div class="step-time">Day 2</div><div class="step-title">Fine-tune on your data</div><div class="step-desc">Prepare Q&A pairs, LoRA training in 10-25 minutes on-device, deploy instantly</div></div></div>
+  </div>
+  <div class="slide-num">5 / 6</div>
+  <div class="slide-footer"></div>
+</div>
+
+<!-- SLIDE 6 -->
+<div class="slide s6">
+  <h2>Open source.<br>MIT licensed.<br>Clone and go.</h2>
+  <div class="desc">Working code, config templates, agent personas, fine-tuning examples, and 15 step-by-step guides.</div>
+  <div class="cta-box">
+    <div class="cta-org">github.com / HarmanSingh-CCG</div>
+    <div class="cta-url"><span>hybrid-llm-deployment-guide</span></div>
+  </div>
+  <div class="bullets">
+    <div class="bullet"><div class="bullet-val">55</div><div class="bullet-label">Files</div></div>
+    <div class="bullet"><div class="bullet-val">15</div><div class="bullet-label">Guides</div></div>
+    <div class="bullet"><div class="bullet-val">6</div><div class="bullet-label">Python Modules</div></div>
+    <div class="bullet"><div class="bullet-val">2</div><div class="bullet-label">Agent Templates</div></div>
+  </div>
+  <div class="license">Based on a real production deployment<br>Gemma 4 26B on Mac Mini M4 Pro (48GB) with Claude API fallback</div>
+  <div class="slide-num">6 / 6</div>
+  <div class="slide-footer"></div>
+</div>
+
+</body>
+</html>

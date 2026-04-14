@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  Hybrid LLM Kit — MLX Inference Server LaunchAgent
+  Auto-starts the fine-tuned model server on login.
+  Serves LoRA-adapted models via Ollama-compatible API on port 11435.
+
+  Install:
+    cp config/mlx-server.launchagent.plist ~/Library/LaunchAgents/com.your-org.mlx-server.plist
+    launchctl load ~/Library/LaunchAgents/com.your-org.mlx-server.plist
+
+  Verify:
+    launchctl list | grep your-org.mlx
+    curl http://localhost:11435/health
+
+  Uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.your-org.mlx-server.plist
+    rm ~/Library/LaunchAgents/com.your-org.mlx-server.plist
+-->
+<dict>
+    <key>Label</key>
+    <string>com.your-org.mlx-server</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/path/to/hybrid-llm-kit/.venv/bin/python</string>
+        <string>/path/to/hybrid-llm-kit/servers/mlx_inference_server.py</string>
+    </array>
+    <key>WorkingDirectory</key>
+    <string>/path/to/hybrid-llm-kit</string>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/path/to/hybrid-llm-kit/logs/mlx_server_stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/path/to/hybrid-llm-kit/logs/mlx_server_stderr.log</string>
+    <key>EnvironmentVariables</key>
+    <dict>
+        <key>MLX_PORT</key>
+        <string>11435</string>
+        <key>MLX_BASE_MODEL</key>
+        <string>mlx-community/gemma-4-26b-a4b-it-4bit</string>
+        <key>MLX_ADAPTER</key>
+        <string>training/my_adapter</string>
+        <key>MLX_MODEL_NAME</key>
+        <string>my-finetuned-model</string>
+        <key>PATH</key>
+        <string>/path/to/hybrid-llm-kit/.venv/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin</string>
+    </dict>
+</dict>
+</plist>

@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<!--
+  Hybrid LLM Kit — Caddy Reverse Proxy LaunchAgent
+  Auto-starts Caddy on login to protect Ollama with API key auth.
+
+  Install:
+    cp config/caddy.launchagent.plist ~/Library/LaunchAgents/com.your-org.caddy.plist
+    launchctl load ~/Library/LaunchAgents/com.your-org.caddy.plist
+
+  Verify:
+    launchctl list | grep your-org.caddy
+    curl http://localhost:8443/  (should return 401 Unauthorized)
+
+  Uninstall:
+    launchctl unload ~/Library/LaunchAgents/com.your-org.caddy.plist
+    rm ~/Library/LaunchAgents/com.your-org.caddy.plist
+-->
+<dict>
+    <key>Label</key>
+    <string>com.your-org.caddy</string>
+    <key>ProgramArguments</key>
+    <array>
+        <string>/opt/homebrew/bin/caddy</string>
+        <string>run</string>
+        <string>--config</string>
+        <string>/path/to/hybrid-llm-kit/config/Caddyfile</string>
+        <string>--adapter</string>
+        <string>caddyfile</string>
+    </array>
+    <key>RunAtLoad</key>
+    <true/>
+    <key>KeepAlive</key>
+    <true/>
+    <key>StandardOutPath</key>
+    <string>/path/to/hybrid-llm-kit/logs/caddy_stdout.log</string>
+    <key>StandardErrorPath</key>
+    <string>/path/to/hybrid-llm-kit/logs/caddy_stderr.log</string>
+</dict>
+</plist>
